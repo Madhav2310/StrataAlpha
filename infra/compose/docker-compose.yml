@@ -1,0 +1,161 @@
+version: "3.9"
+
+
+
+services:
+
+  # --- Infrastructure ---
+
+  postgres:
+
+    image: pgvector/pgvector:pg16
+
+    environment:
+
+      POSTGRES_DB: strataalpha
+
+      POSTGRES_USER: strata
+
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-strata_local}
+
+    ports:
+
+      - "5432:5432"
+
+    volumes:
+
+      - pgdata:/var/lib/postgresql/data
+
+    healthcheck:
+
+      test: ["CMD-SHELL", "pg_isready -U strata -d strataalpha"]
+
+      interval: 5s
+
+      timeout: 3s
+
+      retries: 10
+
+
+
+  redis:
+
+    image: redis:7-alpine
+
+    ports:
+
+      - "6379:6379"
+
+    healthcheck:
+
+      test: ["CMD", "redis-cli", "ping"]
+
+      interval: 5s
+
+      timeout: 3s
+
+      retries: 10
+
+
+
+  # --- Application ---
+
+  api:
+
+    build:
+
+      context: ../..
+
+      dockerfile: infra/docker/api.Dockerfile
+
+    ports:
+
+      - "8000:8000"
+
+    environment:
+
+      DATABASE_URL: postgresql+asyncpg://strata:${POSTGRES_PASSWORD:-strata_local}@postgres:5432/strataalpha
+
+      REDIS_URL: redis://redis:6379/0
+
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+
+      EMBEDDING_MODEL: text-embedding-3-small
+
+      LLM_MODEL: gpt-4o
+
+    depends_on:
+
+      postgres:
+
+        condition: service_healthy
+
+      redis:
+
+        condition: service_healthy
+
+
+
+  worker:
+
+    build:
+
+      context: ../..
+
+      dockerfile: infra/docker/worker.Dockerfile
+
+    environment:
+
+      DATABASE_URL: postgresql+asyncpg://strata:${POSTGRES_PASSWORD:-strata_local}@postgres:5432/strataalpha
+
+      REDIS_URL: redis://redis:6379/0
+
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+
+      EMBEDDING_MODEL: text-embedding-3-small
+
+      LLM_MODEL: gpt-4o
+
+    depends_on:
+
+      postgres:
+
+        condition: service_healthy
+
+      redis:
+
+        condition: service_healthy
+
+
+
+  web:
+
+    build:
+
+      context: ../..
+
+      dockerfile: infra/docker/web.Dockerfile
+
+    ports:
+
+      - "3000:3000"
+
+    environment:
+
+      API_URL: http://api:8000
+
+    depends_on:
+
+      - api
+
+
+
+volumes:
+
+  pgdata:
+
+
