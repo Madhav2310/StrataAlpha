@@ -1,0 +1,118 @@
+# Virtual environment
+
+venv/
+
+.venv/
+
+env/
+
+
+
+# Environment files (contain secrets)
+
+.env
+
+.env.local
+
+.env.*.local
+
+
+
+# Python
+
+__pycache__/
+
+*.py[cod]
+
+*$py.class
+
+*.so
+
+*.egg-info/
+
+dist/
+
+build/
+
+.eggs/
+
+
+
+# IDE
+
+.vscode/
+
+.idea/
+
+*.swp
+
+*.swo
+
+.DS_Store
+
+
+
+# Testing
+
+.coverage
+
+htmlcov/
+
+.pytest_cache/
+
+.mypy_cache/
+
+
+
+# Data & blobs (local dev)
+
+data/
+
+uploads/
+
+*.pdf
+
+*.csv
+
+# Local export artifact
+
+project-file.txt
+
+
+
+# Logs
+
+*.log
+
+logs/
+
+
+
+# Docker
+
+.docker/
+
+
+
+# Node (web app)
+
+node_modules/
+
+apps/web/dist/
+
+apps/web/.next/
+
+
+
+# Alembic
+
+packages/db/strata_db/migrations/versions/*.pyc
+
+
+
+# Certificates (never commit)
+
+certs/*.pem
+
+*.pem
+
